@@ -3,7 +3,7 @@
 # AUR helper's upgrades leave a development build alone.
 
 pkgname=omarchy-tweaks-local
-pkgver=0.1.0
+pkgver=0.1.0.r3.g6a89cfe
 pkgrel=1
 pkgdesc='Every shortcut, trackpad gesture and desktop setting for Omarchy and Hyprland in one window (local build)'
 arch=('x86_64' 'aarch64')
