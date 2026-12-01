@@ -14,6 +14,7 @@ depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'libxkbcommon' 'hyprland'
 optdepends=('omarchy: dock, menu bar and Omarchy keybinding records')
 provides=('omarchy-tweaks' 'tweaks')
 conflicts=('omarchy-tweaks' 'omarchy-tweaks-git' 'omarchy-tweaks-bin' 'tweaks')
+options=('!debug')
 source=()
 sha256sums=()
 

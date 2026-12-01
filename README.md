@@ -34,12 +34,30 @@ pick a swipe, save.
 On Omarchy or any Arch system with Hyprland 0.56 or newer (its Lua config):
 
 ```sh
-git clone https://github.com/DHIMANvivek/tweaks
-cd tweaks
-bin/install
+curl -fsSL https://raw.githubusercontent.com/DHIMANvivek/omarchy-shortcuts/main/install.sh | bash
 ```
 
 Then open **Tweaks** from the app launcher (Super + Space), or run `tweaks`.
+
+The script installs from the AUR with `yay` or `paru` if you have one, and
+with `makepkg` if you don't. Or pick a package yourself:
+
+| Package | What you get | |
+|---|---|---|
+| `omarchy-tweaks-bin` | The latest release, prebuilt. Installs in seconds. | `yay -S omarchy-tweaks-bin` |
+| `omarchy-tweaks` | The latest release, built on your machine. | `yay -S omarchy-tweaks` |
+| `omarchy-tweaks-git` | The newest commit on `main`. | `yay -S omarchy-tweaks-git` |
+| from this repository | Your checkout, changes included. | `bin/install` |
+
+The script takes the same choices: `| bash -s -- --release`, `--git` or
+`--source`. Any of them replaces whichever one you had; updates come with
+`yay -Syu` like everything else.
+
+To uninstall: `yay -R omarchy-tweaks-bin` (or whichever you have), or
+`curl … | bash -s -- --uninstall`. Your settings stay in
+`~/.config/hypr/tweaks.lua` and keep working. Add `--purge` to remove them too:
+it takes the Tweaks line out of `hyprland.lua` (keeping a copy) and deletes
+what Tweaks wrote.
 
 ## What it changes
 
@@ -59,8 +77,8 @@ and new-workspace layout go through Omarchy's own `omarchy` commands; window
 buttons, dark mode, fonts and icons for GTK apps go through `gsettings`.
 
 To take it all back: **Advanced → Restore defaults**, then save. To remove
-Tweaks entirely, delete that one line from `hyprland.lua` and
-`~/.config/hypr/tweaks.lua`.
+Tweaks entirely, uninstall with `--purge` (above), or delete that one line from
+`hyprland.lua` and `~/.config/hypr/tweaks.lua` yourself.
 
 ## Shortcuts
 
@@ -100,8 +118,25 @@ Qt 6 (base, declarative, wayland) and libxkbcommon, which Omarchy already has.
 ```sh
 bin/build      # build/tweaks
 bin/test       # unit tests, offscreen; a few also check the running Hyprland
-bin/install    # makepkg -fsi, so it shows up in the launcher
+bin/install    # this checkout as the omarchy-tweaks-local package, in the launcher
+bin/dist       # dist/omarchy-tweaks-<version>-<arch>.tar.gz, the prebuilt release
 ```
+
+Other distributions: `qmake6 PREFIX=/usr && make && make install` puts the
+binary, launcher entry and icon in place.
+
+## Releasing
+
+```sh
+bin/release 0.2.0             # sets the version, runs the tests, commits, tags v0.2.0
+git push origin main v0.2.0   # the release workflow does the rest
+```
+
+The [release workflow](.github/workflows/release.yml) tests the tag, builds
+the prebuilt tarball, makes the GitHub release and pushes all three AUR
+packages, using the `AUR_SSH_PRIVATE_KEY` repository secret. Without that
+secret, run `packaging/aur/publish 0.2.0` yourself (`--dry-run` builds and
+checks them without pushing).
 
 ## Known limits
 
