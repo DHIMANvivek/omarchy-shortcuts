@@ -179,7 +179,7 @@ QString bindLine(const QString &keys, const QString &description, const QString 
 
 QString generate(const Store &store) {
     QString out;
-    out += "-- Written by Tweaks (https://github.com/DHIMANvivek/tweaks).\n"
+    out += "-- Written by Tweaks (https://github.com/DHIMANvivek/omarchy-shortcuts).\n"
            "-- Tweaks replaces this file on every save. Change these settings in the app,\n"
            "-- or with `tweaks set`; put your own Lua in the other files in this folder.\n";
 
