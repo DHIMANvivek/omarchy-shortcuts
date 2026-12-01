@@ -1,0 +1,28 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="qmldir">qmldir</file>
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="Style.qml">Style.qml</file>
+        <file alias="Glyph.qml">Glyph.qml</file>
+        <file alias="Notice.qml">Notice.qml</file>
+        <file alias="Pill.qml">Pill.qml</file>
+        <file alias="Card.qml">Card.qml</file>
+        <file alias="KeyCaps.qml">KeyCaps.qml</file>
+        <file alias="SettingRow.qml">SettingRow.qml</file>
+        <file alias="SettingsPage.qml">SettingsPage.qml</file>
+        <file alias="ActionRow.qml">ActionRow.qml</file>
+        <file alias="ControlsPage.qml">ControlsPage.qml</file>
+        <file alias="KeyRecorder.qml">KeyRecorder.qml</file>
+        <file alias="GestureDialog.qml">GestureDialog.qml</file>
+        <file alias="ActionDialog.qml">ActionDialog.qml</file>
+        <file alias="AppPicker.qml">AppPicker.qml</file>
+        <file alias="ExtrasPage.qml">ExtrasPage.qml</file>
+        <file alias="LockScreenPage.qml">LockScreenPage.qml</file>
+        <file alias="NetworkPage.qml">NetworkPage.qml</file>
+        <file alias="ShapeUnlock.js">ShapeUnlock.js</file>
+        <file alias="lock/ShapePad.qml">lock/ShapePad.qml</file>
+        <file alias="tweaks.svg">../pkgbuild/tweaks.svg</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+        <file alias="skill/SKILL.md">skill/SKILL.md</file>
+    </qresource>
+</RCC>

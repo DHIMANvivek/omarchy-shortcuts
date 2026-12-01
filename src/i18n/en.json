@@ -1,0 +1,7 @@
+{
+  "%n fingers": { "one": "%n finger", "other": "%n fingers" },
+  "%n-finger drag is on in Trackpad settings, so this gesture would never fire. Turn the drag off or pick other fingers.": {
+    "one": "%n-finger drag is on in Trackpad settings, so this gesture would never fire. Turn the drag off or pick other fingers.",
+    "other": "%n-finger drag is on in Trackpad settings, so this gesture would never fire. Turn the drag off or pick other fingers."
+  }
+}

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Tweaks
+GenericName=Settings
+Comment=Shortcuts, trackpad gestures, windows, dock and more, set up your way
+Exec=tweaks
+Icon=tweaks
+Terminal=false
+Categories=Settings;DesktopSettings;Utility;
+Keywords=settings;preferences;shortcuts;keybindings;gestures;trackpad;touchpad;hyprland;omarchy;dock;
+StartupWMClass=tweaks
