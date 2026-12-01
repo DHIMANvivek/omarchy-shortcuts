@@ -5,6 +5,11 @@ PKGCONFIG += xkbcommon
 TARGET = tweaks
 TEMPLATE = app
 
+# The one place the version lives. bin/release changes it; the app, the
+# release tarball and every package read it from here.
+VERSION = 0.1.0
+DEFINES += TWEAKS_VERSION=\\\"$$VERSION\\\"
+
 HEADERS += \
     src/runner.h \
     src/schema.h \
@@ -37,3 +42,19 @@ SOURCES += \
     src/translator.cpp
 
 RESOURCES += src/resources.qrc
+
+# make install [INSTALL_ROOT=<staging dir>], with qmake6 PREFIX=/usr for packages.
+isEmpty(PREFIX): PREFIX = /usr/local
+
+target.path = $$PREFIX/bin
+
+desktop.files = $$PWD/data/tweaks.desktop
+desktop.path = $$PREFIX/share/applications
+
+icon.files = $$PWD/data/tweaks.svg
+icon.path = $$PREFIX/share/icons/hicolor/scalable/apps
+
+license.files = $$PWD/LICENSE
+license.path = $$PREFIX/share/licenses/omarchy-tweaks
+
+INSTALLS += target desktop icon license

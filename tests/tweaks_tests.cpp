@@ -28,6 +28,7 @@ public:
                         {"input:touchpad:drag_3fg", 0}, {"input:kb_layout", QString("us")}};
     QByteArray binds = "[]";
     QString evalError;
+    QString configErrorsBefore;
     QString configErrorsAfterReload;
     bool reloaded = false;
     bool hyprland = true;
@@ -63,7 +64,7 @@ public:
         } else if (program == "hyprctl" && args.value(0) == "reload") {
             reloaded = true;
         } else if (program == "hyprctl" && args.value(0) == "configerrors") {
-            r.out = reloaded ? configErrorsAfterReload.toUtf8() : QByteArray();
+            r.out = (reloaded ? configErrorsAfterReload : configErrorsBefore).toUtf8();
         } else if (program == "omarchy" && args.value(0) == "dock" && args.size() == 2) {
             r.out = args.value(1) == "position" ? "bottom" : args.value(1) == "autohide" ? "off" : "org.gnome.Nautilus\n";
         } else if (program == "gsettings" && args.value(0) == "get") {
@@ -485,6 +486,43 @@ private slots:
         QVERIFY(b->setValue("decoration:rounding", 4));
         QVERIFY(!b->saveNow());
         QCOMPARE(read(d.paths.tweaksLua()), good);
+    }
+
+    // The first save adds the require line to hyprland.lua. Rolling it back
+    // mustn't leave that line loading a tweaks.lua that isn't there, which
+    // stops the rest of hyprland.lua loading ("module 'hypr.tweaks' not found").
+    void aRolledBackFirstSaveLeavesARequirableFile() {
+        Desktop d;
+        auto b = d.backend();
+        d.runner->configErrorsAfterReload = "tweaks.lua:5: something broke";
+        QVERIFY(b->setValue("decoration:rounding", 10));
+        QVERIFY(!b->saveNow());
+        QVERIFY(read(d.paths.hyprlandLua()).contains("require(\"hypr.tweaks\")"));
+        QVERIFY(QFileInfo::exists(d.paths.tweaksLua()));
+        QVERIFY(!read(d.paths.tweaksLua()).contains("rounding"));
+    }
+
+    // Adding the require line moves the rest of hyprland.lua down a line, so
+    // an error that was already there comes back with a new line number.
+    void anErrorThatWasAlreadyThereDoesntBlockTheFirstSave() {
+        Desktop d;
+        auto b = d.backend();
+        d.runner->configErrorsBefore = "/home/me/.config/hypr/hyprland.lua:30: bad value for gaps_in";
+        d.runner->configErrorsAfterReload = "/home/me/.config/hypr/hyprland.lua:31: bad value for gaps_in";
+        QVERIFY(b->setValue("decoration:rounding", 10));
+        QVERIFY2(b->saveNow(), qPrintable(b->error()));
+        QVERIFY(read(d.paths.tweaksLua()).contains("rounding"));
+    }
+
+    // Desktops an earlier version left with the line but no file are mended
+    // as soon as Tweaks reads them.
+    void aMissingTweaksLuaIsPutBack() {
+        Desktop d;
+        write(d.paths.hyprlandLua(), (read(d.paths.hyprlandLua()) + "require(\"hypr.tweaks\") -- Settings from the Tweaks app.\n").toUtf8());
+        QVERIFY(!QFileInfo::exists(d.paths.tweaksLua()));
+        auto b = d.backend();
+        QVERIFY(QFileInfo::exists(d.paths.tweaksLua()));
+        QVERIFY(d.runner->calls.contains("hyprctl reload config-only"));
     }
 
     void shellSettingsUseTheirOwnCommands() {

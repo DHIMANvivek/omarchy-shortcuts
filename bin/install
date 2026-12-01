@@ -1,7 +1,8 @@
 #!/bin/sh
+# Builds this checkout as a pacman package and installs it, so Tweaks shows up
+# in the app launcher. Extra arguments go to makepkg.
 set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-"$ROOT/bin/build"
-cd "$ROOT/pkgbuild"
-exec makepkg -fsi "$@"
+cd "$ROOT/packaging/local"
+exec makepkg -fsi --cleanbuild "$@"

@@ -128,6 +128,7 @@ Backend::~Backend() {
 Backend::Loaded Backend::readDesktop(Runner &runner) const {
     Loaded loaded;
     Applier applier(runner, m_paths);
+    applier.repair();
     loaded.current = applier.readValues();
     loaded.current["@require"] = applier.hasRequire();
     loaded.actions = Controls::load(runner, &loaded.error, m_cacheDirectory);

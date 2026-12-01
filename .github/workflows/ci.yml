@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Install dependencies
+        run: pacman -Syu --noconfirm --needed git qt6-base qt6-declarative qt6-wayland libxkbcommon namcap
+
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: bin/build
+
+      - name: Test
+        run: bin/test
+
+      - name: Check the packages build
+        run: |
+          useradd -m builder
+          chown -R builder .
+          su builder -c 'cd packaging/local && makepkg -f --nodeps'
+          namcap packaging/local/PKGBUILD packaging/aur/*/PKGBUILD packaging/local/*.pkg.tar.*

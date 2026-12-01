@@ -1,0 +1,28 @@
+# Maintainer: Vivek Dhiman
+#
+# Prebuilt binary from the GitHub release, built by .github/workflows/release.yml
+# on Arch Linux. No compiler needed. packaging/aur/publish fills in pkgver and
+# the checksum before pushing this to the AUR.
+
+pkgname=omarchy-tweaks-bin
+_repo=omarchy-shortcuts
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Every shortcut, trackpad gesture and desktop setting for Omarchy and Hyprland in one window (prebuilt)'
+arch=('x86_64')
+url="https://github.com/DHIMANvivek/$_repo"
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'libxkbcommon' 'hyprland'
+         'libgcc' 'libstdc++' 'glibc' 'hicolor-icon-theme')
+optdepends=('omarchy: dock, menu bar and Omarchy keybinding records')
+provides=('omarchy-tweaks' 'tweaks')
+conflicts=('omarchy-tweaks' 'omarchy-tweaks-git' 'tweaks')
+options=('!strip' '!debug')
+source_x86_64=("$pkgname-$pkgver-x86_64.tar.gz::$url/releases/download/v$pkgver/omarchy-tweaks-$pkgver-x86_64.tar.gz")
+sha256sums_x86_64=('SKIP')
+
+package() {
+  # The tarball holds usr/ exactly as it lands on disk.
+  cp -a "$srcdir/usr" "$pkgdir/"
+  mv "$pkgdir/usr/share/licenses/omarchy-tweaks" "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,38 @@
+#!/bin/sh
+# Builds the prebuilt release tarball that omarchy-tweaks-bin installs:
+#   dist/omarchy-tweaks-<version>-<arch>.tar.gz  (+ .sha256)
+# The tarball holds usr/ exactly as it lands on disk.
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+VERSION="$(sed -n 's/^VERSION *= *//p' "$ROOT/tweaks.pro")"
+ARCH="$(uname -m)"
+NAME="omarchy-tweaks-$VERSION-$ARCH"
+WORK="$ROOT/build/dist"
+STAGE="$WORK/stage"
+
+# Same hardening flags makepkg uses, so the binary matches a source build.
+CFLAGS="${CFLAGS:--O2 -pipe -fno-plt -fexceptions -Wp,-D_FORTIFY_SOURCE=3 -fstack-clash-protection -fcf-protection}"
+CXXFLAGS="${CXXFLAGS:-$CFLAGS -Wp,-D_GLIBCXX_ASSERTIONS}"
+LDFLAGS="${LDFLAGS:--Wl,-O1 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now}"
+
+rm -rf "$WORK"
+mkdir -p "$WORK/build" "$ROOT/dist"
+cd "$WORK/build"
+qmake6 "$ROOT/tweaks.pro" PREFIX=/usr \
+  QMAKE_CFLAGS_RELEASE="$CFLAGS" \
+  QMAKE_CXXFLAGS_RELEASE="$CXXFLAGS" \
+  QMAKE_LFLAGS_RELEASE="$LDFLAGS"
+make -j"$(nproc)"
+make INSTALL_ROOT="$STAGE" install
+strip --strip-unneeded "$STAGE/usr/bin/tweaks"
+
+# Reproducible: fixed owner, order and timestamps.
+EPOCH="$(git -C "$ROOT" log -1 --format=%ct 2>/dev/null || date +%s)"
+tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$EPOCH" \
+  -C "$STAGE" -czf "$ROOT/dist/$NAME.tar.gz" usr
+cd "$ROOT/dist"
+sha256sum "$NAME.tar.gz" > "$NAME.tar.gz.sha256"
+
+echo "Built dist/$NAME.tar.gz"
+cat "$NAME.tar.gz.sha256"

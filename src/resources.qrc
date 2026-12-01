@@ -21,7 +21,7 @@
         <file alias="NetworkPage.qml">NetworkPage.qml</file>
         <file alias="ShapeUnlock.js">ShapeUnlock.js</file>
         <file alias="lock/ShapePad.qml">lock/ShapePad.qml</file>
-        <file alias="tweaks.svg">../pkgbuild/tweaks.svg</file>
+        <file alias="tweaks.svg">../data/tweaks.svg</file>
         <file alias="i18n/en.json">i18n/en.json</file>
         <file alias="skill/SKILL.md">skill/SKILL.md</file>
     </qresource>

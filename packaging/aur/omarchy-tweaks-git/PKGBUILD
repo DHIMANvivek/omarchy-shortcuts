@@ -1,0 +1,57 @@
+# Maintainer: Vivek Dhiman
+#
+# Latest commit on main. pkgver is worked out from git at build time, so this
+# only needs pushing to the AUR again when the build steps change.
+
+pkgname=omarchy-tweaks-git
+_repo=omarchy-shortcuts
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Every shortcut, trackpad gesture and desktop setting for Omarchy and Hyprland in one window (latest main)'
+arch=('x86_64' 'aarch64')
+url="https://github.com/DHIMANvivek/$_repo"
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'libxkbcommon' 'hyprland'
+         'libgcc' 'libstdc++' 'glibc' 'hicolor-icon-theme')
+optdepends=('omarchy: dock, menu bar and Omarchy keybinding records')
+makedepends=('git')
+provides=('omarchy-tweaks' 'tweaks')
+conflicts=('omarchy-tweaks' 'omarchy-tweaks-bin' 'tweaks')
+source=("$_repo::git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_repo"
+  # v0.1.0-12-gabc1234 -> 0.1.0.r12.gabc1234; before the first tag, r34.abc1234.
+  git describe --long --tags --abbrev=7 2>/dev/null \
+    | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g' \
+    || printf 'r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+build() {
+  cd "$_repo"
+  mkdir -p build
+  cd build
+  qmake6 ../tweaks.pro PREFIX=/usr \
+    QMAKE_CFLAGS_RELEASE="$CFLAGS" \
+    QMAKE_CXXFLAGS_RELEASE="$CXXFLAGS" \
+    QMAKE_LFLAGS_RELEASE="$LDFLAGS"
+  make
+}
+
+check() {
+  cd "$_repo"
+  mkdir -p build/tests
+  cd build/tests
+  qmake6 ../../tests/tweaks_tests.pro \
+    QMAKE_CXXFLAGS_RELEASE="$CXXFLAGS" QMAKE_LFLAGS_RELEASE="$LDFLAGS"
+  make
+  env -u HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORM=offscreen ./tweaks_tests
+}
+
+package() {
+  cd "$_repo/build"
+  make INSTALL_ROOT="$pkgdir" install
+  # The license lives under the package's own name.
+  mv "$pkgdir/usr/share/licenses/omarchy-tweaks" "$pkgdir/usr/share/licenses/$pkgname"
+}

@@ -1,0 +1,70 @@
+#!/bin/sh
+# Pushes the AUR packages for a released version.
+#
+#   packaging/aur/publish 0.2.0                 all three packages
+#   packaging/aur/publish 0.2.0 omarchy-tweaks  just one
+#   packaging/aur/publish --dry-run 0.2.0       build and check, push nothing
+#
+# Needs the v<version> tag and its GitHub release to exist, since the
+# checksums come from those downloads, and an SSH key added to your AUR
+# account (AUR_SSH_KEY=<path> to pick one). Run it as a normal user, not root.
+set -eu
+
+HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+DRY=0
+if [ "${1:-}" = "--dry-run" ]; then
+  DRY=1
+  shift
+fi
+VERSION="${1:-}"
+[ -n "$VERSION" ] || { sed -n '2,10s/^# \{0,1\}//p' "$0" >&2; exit 1; }
+shift
+PACKAGES="${*:-omarchy-tweaks omarchy-tweaks-bin omarchy-tweaks-git}"
+
+if [ -n "${AUR_SSH_KEY:-}" ]; then
+  export GIT_SSH_COMMAND="ssh -i $AUR_SSH_KEY -o IdentitiesOnly=yes"
+fi
+
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+for pkg in $PACKAGES; do
+  [ -f "$HERE/$pkg/PKGBUILD" ] || { echo "No package $pkg" >&2; exit 1; }
+  echo "==> $pkg $VERSION"
+
+  stage="$WORK/stage-$pkg"
+  mkdir -p "$stage"
+  cp "$HERE/$pkg/PKGBUILD" "$stage/"
+  cd "$stage"
+  sed -i "s/^pkgver=.*/pkgver=$VERSION/;s/^pkgrel=.*/pkgrel=1/" PKGBUILD
+
+  # A git package has nothing fixed to check; the others pin the download.
+  case "$pkg" in
+    *-git) ;;
+    *) updpkgsums ;;
+  esac
+  makepkg --printsrcinfo > .SRCINFO
+
+  if [ "$DRY" = 1 ]; then
+    makepkg -f --noconfirm
+    namcap PKGBUILD ./*.pkg.tar.* || true
+    continue
+  fi
+
+  repo="$WORK/aur-$pkg"
+  git clone -q "ssh://aur@aur.archlinux.org/$pkg.git" "$repo"
+  cp PKGBUILD .SRCINFO "$repo/"
+  cd "$repo"
+  git add PKGBUILD .SRCINFO
+  if git diff --cached --quiet; then
+    echo "    already up to date"
+    continue
+  fi
+  if git rev-parse -q --verify HEAD >/dev/null; then
+    git commit -q -m "Update to $VERSION"
+  else
+    git commit -q -m "Initial upload: $VERSION"
+  fi
+  git push -q origin HEAD:master
+  echo "    pushed https://aur.archlinux.org/packages/$pkg"
+done

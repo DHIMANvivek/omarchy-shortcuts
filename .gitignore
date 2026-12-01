@@ -1,4 +1,7 @@
 /build/
-/pkgbuild/pkg/
-/pkgbuild/src/
+/dist/
+/packaging/**/pkg/
+/packaging/**/src/
+/packaging/**/*.tar.gz
+/packaging/**/omarchy-shortcuts/
 *.pkg.tar.*

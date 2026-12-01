@@ -1,0 +1,47 @@
+# Maintainer: Vivek Dhiman
+#
+# Release build from source. packaging/aur/publish fills in pkgver and the
+# checksum from the tagged release before pushing this to the AUR.
+
+pkgname=omarchy-tweaks
+_repo=omarchy-shortcuts
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Every shortcut, trackpad gesture and desktop setting for Omarchy and Hyprland in one window'
+arch=('x86_64' 'aarch64')
+url="https://github.com/DHIMANvivek/$_repo"
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'libxkbcommon' 'hyprland'
+         'libgcc' 'libstdc++' 'glibc' 'hicolor-icon-theme')
+optdepends=('omarchy: dock, menu bar and Omarchy keybinding records')
+provides=('tweaks')
+conflicts=('tweaks' 'omarchy-tweaks-git' 'omarchy-tweaks-bin')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$_repo-$pkgver"
+  mkdir -p build
+  cd build
+  qmake6 ../tweaks.pro PREFIX=/usr \
+    QMAKE_CFLAGS_RELEASE="$CFLAGS" \
+    QMAKE_CXXFLAGS_RELEASE="$CXXFLAGS" \
+    QMAKE_LFLAGS_RELEASE="$LDFLAGS"
+  make
+}
+
+check() {
+  cd "$_repo-$pkgver"
+  mkdir -p build/tests
+  cd build/tests
+  qmake6 ../../tests/tweaks_tests.pro \
+    QMAKE_CXXFLAGS_RELEASE="$CXXFLAGS" QMAKE_LFLAGS_RELEASE="$LDFLAGS"
+  make
+  # Tests that need a live Hyprland skip themselves in a build chroot.
+  env -u HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORM=offscreen ./tweaks_tests
+}
+
+package() {
+  cd "$_repo-$pkgver/build"
+  make INSTALL_ROOT="$pkgdir" install
+}

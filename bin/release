@@ -1,0 +1,40 @@
+#!/bin/sh
+# Prepares a release: bin/release 0.2.0
+#
+# Sets the version everywhere, runs the tests, commits and tags v0.2.0. It
+# doesn't push: `git push origin main v0.2.0` starts the release workflow, which
+# builds the prebuilt tarball, makes the GitHub release and updates the AUR.
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+VERSION="${1:-}"
+
+case "$VERSION" in
+  [0-9]*.[0-9]*.[0-9]*) ;;
+  *) echo "Usage: bin/release <major.minor.patch>, e.g. bin/release 0.2.0" >&2; exit 1 ;;
+esac
+
+cd "$ROOT"
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Commit or stash your changes first." >&2
+  exit 1
+fi
+if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+  echo "v$VERSION is already tagged." >&2
+  exit 1
+fi
+
+sed -i "s/^VERSION *=.*/VERSION = $VERSION/" tweaks.pro
+for pkgbuild in packaging/aur/*/PKGBUILD packaging/local/PKGBUILD; do
+  sed -i "s/^pkgver=.*/pkgver=$VERSION/;s/^pkgrel=.*/pkgrel=1/" "$pkgbuild"
+done
+
+bin/test
+
+git add tweaks.pro packaging
+git commit -m "Release $VERSION"
+git tag -a "v$VERSION" -m "Tweaks $VERSION"
+
+echo
+echo "Tagged v$VERSION. To publish it:"
+echo "  git push origin main v$VERSION"

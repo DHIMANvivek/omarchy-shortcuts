@@ -49,6 +49,10 @@ public:
     bool ensureRequire(QString *error);
     bool hasRequire() const;
 
+    // Puts back an empty tweaks.lua when hyprland.lua requires one that's
+    // missing, and reloads. True when it had to.
+    bool repair();
+
     // The Lua that checks a candidate file in the live Hyprland.
     static QString checkCode(const QString &candidate);
 

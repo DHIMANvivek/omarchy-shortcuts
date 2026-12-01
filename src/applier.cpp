@@ -37,6 +37,23 @@ QString plainError(const QString &text) {
     return out.trimmed();
 }
 
+// What tweaks.lua holds when there's nothing to save into it yet. hyprland.lua
+// requires it once Tweaks has added its line, so it must always exist: a
+// missing file stops everything after that line in hyprland.lua from loading.
+const QByteArray &emptyTweaksLua() {
+    static const QByteArray text = "-- Settings from the Tweaks app. Nothing saved here yet.\n";
+    return text;
+}
+
+// A config error without its line number. Adding the require line moves every
+// later line of hyprland.lua down one, and an error the desktop already had
+// mustn't look new just because its line number changed.
+QString withoutLineNumbers(const QString &error) {
+    static const QRegularExpression lineNumber(R"re((\.lua):\d+)re");
+    QString out = error;
+    return out.replace(lineNumber, "\\1");
+}
+
 } // namespace
 
 // The Lua that tries a candidate file in the live Hyprland. The gestures that
@@ -106,6 +123,18 @@ QString Applier::lastBackup() const {
 bool Applier::hasRequire() const {
     QFile file(m_paths.hyprlandLua());
     return file.open(QIODevice::ReadOnly) && requirePattern().match(QString::fromUtf8(file.readAll())).hasMatch();
+}
+
+bool Applier::repair() {
+    if (!hasRequire() || QFileInfo::exists(m_paths.tweaksLua()))
+        return false;
+    // hyprland.lua loads a tweaks.lua that isn't there (an earlier version
+    // could remove it while keeping the line): put an empty one back.
+    if (!writeAtomically(m_paths.tweaksLua(), emptyTweaksLua(), nullptr))
+        return false;
+    if (m_runner.inHyprland())
+        m_runner.run("hyprctl", {"reload", "config-only"});
+    return true;
 }
 
 bool Applier::ensureRequire(QString *error) {
@@ -206,16 +235,16 @@ Applier::Outcome Applier::apply(const Store &store, const QVariantMap &shellChan
             m_runner.run("hyprctl", {"reload", "config-only"});
             outcome.reloaded = true;
             QStringList added;
-            const QSet<QString> old(before.begin(), before.end());
+            QSet<QString> old;
+            for (const auto &e : before)
+                old.insert(withoutLineNumbers(e));
             for (const auto &e : configErrors())
-                if (!old.contains(e))
+                if (!old.contains(withoutLineNumbers(e)))
                     added << e;
             if (!added.isEmpty()) {
                 // Put the last good file back so the desktop stays as it was.
-                if (hadFile)
-                    writeAtomically(target, previous, nullptr);
-                else
-                    QFile::remove(target);
+                // With no earlier file, an empty one: hyprland.lua requires it now.
+                writeAtomically(target, hadFile ? previous : emptyTweaksLua(), nullptr);
                 m_runner.run("hyprctl", {"reload", "config-only"});
                 return {false, tr("Hyprland reported a problem, so nothing was changed: %1").arg(plainError(added.join("; "))), {}, true};
             }
