@@ -18,7 +18,7 @@ optdepends=('omarchy: dock, menu bar and Omarchy keybinding records')
 provides=('omarchy-tweaks' 'tweaks')
 conflicts=('omarchy-tweaks' 'omarchy-tweaks-git' 'tweaks')
 options=('!strip' '!debug')
-source_x86_64=("$pkgname-$pkgver-x86_64.tar.gz::$url/releases/download/v$pkgver/omarchy-tweaks-$pkgver-x86_64.tar.gz")
+source_x86_64=("$pkgname-$pkgver-$CARCH.tar.gz::$url/releases/download/v$pkgver/omarchy-tweaks-$pkgver-$CARCH.tar.gz")
 sha256sums_x86_64=('SKIP')
 
 package() {

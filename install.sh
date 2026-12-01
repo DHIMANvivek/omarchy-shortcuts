@@ -23,7 +23,8 @@ note() { printf '    %s\n' "$dim$*$reset" >&2; }
 die()  { printf '%serror:%s %s\n' "$bold$red" "$reset" "$*" >&2; exit 1; }
 
 # Under `curl | bash` stdin is this script, so prompts must read the terminal.
-tty_in() { if [ -r /dev/tty ]; then "$@" </dev/tty; else "$@"; fi; }
+has_tty() { { : </dev/tty; } 2>/dev/null; }
+tty_in() { if has_tty; then "$@" </dev/tty; else "$@"; fi; }
 
 usage() {
   cat <<'EOF_USAGE'
@@ -46,10 +47,10 @@ aur_has() {
 }
 
 installed() {
-  local pkg
-  for pkg in "${ALL_PACKAGES[@]}"; do
-    pacman -Qq "$pkg" >/dev/null 2>&1 && echo "$pkg"
-  done
+  # By exact name: `pacman -Q tweaks` would also match what provides it.
+  local pattern
+  pattern="^($(IFS='|'; echo "${ALL_PACKAGES[*]}"))\$"
+  pacman -Qq | grep -E "$pattern" || true
 }
 
 check_system() {
@@ -138,7 +139,7 @@ do_uninstall() {
   if [ -z "$YES" ]; then
     printf 'Remove every setting Tweaks wrote and go back to your own Hyprland config? [y/N] ' >&2
     local answer=
-    if [ -r /dev/tty ]; then read -r answer </dev/tty || true; fi
+    if has_tty; then read -r answer </dev/tty || true; fi
     [[ "$answer" =~ ^[Yy] ]] || { note "Settings kept."; return; }
   fi
 
