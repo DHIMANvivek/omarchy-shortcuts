@@ -32,7 +32,7 @@ done
 bin/test
 
 git add tweaks.pro packaging
-git commit -m "Release $VERSION"
+git diff --cached --quiet || git commit -m "Release $VERSION"
 git tag -a "v$VERSION" -m "Tweaks $VERSION"
 
 echo
