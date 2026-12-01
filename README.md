@@ -118,3 +118,4 @@ bin/install    # makepkg -fsi, so it shows up in the launcher
 
 MIT. The theme and language support follow Omacut and Monologue by David
 Heinemeier Hansson (MIT).
+# omarchy-shortcuts
